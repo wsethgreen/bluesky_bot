@@ -14,7 +14,9 @@ result_backend = RedisAsyncResultBackend(
 
 
 broker = RedisStreamBroker(
-    url=settings.redis_url.get_secret_value()
+    url=settings.redis_url.get_secret_value(),
+    maxlen=20_000,
+    unacknowledged_lock_timeout=30,
 ).with_result_backend(result_backend)
 
 
