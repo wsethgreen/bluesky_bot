@@ -1,7 +1,7 @@
 import datetime
 
 from db.models import Game
-from db.models.team import NBA_TEAM_ID_OFFSET
+from db.models.team import nba_team_row_id
 from log.logger import get_logger
 from models.nba_live import NbaGameStatus, NbaScheduleGame, NbaSeason
 from models.nhl import NhlScheduleGame
@@ -71,20 +71,6 @@ class GameService:
             return "FUTURE"
         return None
 
-    @staticmethod
-    def nba_team_row_id(espn_team_id: int) -> int:
-        """`teams` primary key for an NBA team's ESPN id.
-
-        Raises `ValueError` on an id that is already an NBA-row id (or
-        nonsense), so a double-offset can never hide behind another lookup.
-        """
-        if not 0 < espn_team_id < NBA_TEAM_ID_OFFSET:
-            raise ValueError(
-                f"invalid ESPN team id {espn_team_id!r} "
-                f"(expected 0 < id < {NBA_TEAM_ID_OFFSET})"
-            )
-        return NBA_TEAM_ID_OFFSET + espn_team_id
-
     def build_nba_game(self, game: NbaScheduleGame) -> Game:
         if not game.id:
             raise ValueError("Game ID cannot be None")
@@ -116,9 +102,9 @@ class GameService:
             start_time=start,
             game_state=self.map_nba_game_state(game.game_status),
             game_schedule_state=None,  # ESPN has no schedule-state word
-            away_team_id=self.nba_team_row_id(away.team.id),
+            away_team_id=nba_team_row_id(away.team.id),
             away_team_score=away.score,
-            home_team_id=self.nba_team_row_id(home.team.id),
+            home_team_id=nba_team_row_id(home.team.id),
             home_team_score=home.score,
         )
 
@@ -153,8 +139,10 @@ class GameService:
 
     async def upsert_nhl_game(self, nhl_schedule_game: NhlScheduleGame) -> Game:
         game = self.build_nhl_game(nhl_schedule_game)
+        logger.info("Upserting NHL schedule game", game_id=game.game_id)
         return await self.games_repo.upsert_game(game)
 
     async def upsert_nba_game(self, nba_schedule_game: NbaScheduleGame) -> Game:
         game = self.build_nba_game(nba_schedule_game)
+        logger.info("Upserting NBA schedule game", game_id=game.game_id)
         return await self.games_repo.upsert_game(game)

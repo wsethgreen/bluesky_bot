@@ -15,7 +15,7 @@ class TeamService:
     def build_nhl_team_from_stats(stats: NhlStatsTeam) -> Team:
         """Build an NHL row from a Stats API entry.
 
-        Returns ``None`` when there is nothing to store (missing entry/id).
+        Raises `ValueError` when there is nothing to store (missing entry/id).
         """
         if stats.id is None:
             logger.error("No team id provided")

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import datetime
-from zoneinfo import ZoneInfo
 
 from clients.nba_content_client import NbaContentClient
 from clients.nba_live_client import NbaLiveClient
@@ -14,7 +13,7 @@ from models.nba_live import (
     NbaScoreboardResponse,
 )
 from models.nba_summary import NbaSummaryResponse
-from utils.date import normalize_date
+from utils.date import normalize_date, today_date
 
 
 class NbaService:
@@ -37,11 +36,7 @@ class NbaService:
 
     @property
     def today(self) -> str:
-        return (
-            datetime.datetime.now(ZoneInfo(self.settings.app_timezone))
-            .date()
-            .isoformat()
-        )
+        return today_date().isoformat()
 
     async def close(self) -> None:
         await self.client.close()

@@ -19,6 +19,7 @@ from db.session import AsyncDBSession
 from jobs.base import WorkerContext
 from services.nba_service import NbaService
 from services.nhl_service import NhlService
+from utils.date import APP_TIMEZONE
 from workers.scheduler import build_scheduler
 
 logger = logging.getLogger(__name__)
@@ -37,7 +38,7 @@ async def _run_scheduler() -> None:
         settings.poller.interval_minutes,
         settings.nba.poll_interval_minutes,
         settings.poster.interval_minutes,
-        settings.app_timezone,
+        APP_TIMEZONE,
     )
 
     stop = asyncio.Event()

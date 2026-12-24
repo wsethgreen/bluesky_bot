@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import datetime
-from zoneinfo import ZoneInfo
 
 from clients.brightcove_client import BrightcoveClient
 from clients.nhl_client import NhlClient
@@ -23,7 +22,7 @@ from models.nhl import (
 )
 from models.nhl_stats import NhlStatsTeam
 from services.nhl_game_translator import NhlGameTranslator
-from utils.date import normalize_date
+from utils.date import normalize_date, today_date
 
 
 class NhlService:
@@ -55,12 +54,9 @@ class NhlService:
     def today(self):
         return self._today()
 
-    def _today(self) -> str:
-        return (
-            datetime.datetime.now(ZoneInfo(self.settings.app_timezone))
-            .date()
-            .isoformat()
-        )
+    @staticmethod
+    def _today() -> str:
+        return today_date().isoformat()
 
     async def close(self) -> None:
         await self.client.close()
