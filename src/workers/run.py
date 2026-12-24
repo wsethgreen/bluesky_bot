@@ -38,7 +38,7 @@ async def _run_scheduler() -> None:
         settings.poller.interval_minutes,
         settings.nba.poll_interval_minutes,
         settings.poster.interval_minutes,
-        APP_TIMEZONE,
+        APP_TIMEZONE.key,
     )
 
     stop = asyncio.Event()

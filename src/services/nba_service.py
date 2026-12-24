@@ -20,9 +20,9 @@ class NbaService:
     """Scoreboard lookup scoped to the configured team.
 
     The NBA counterpart of :class:`NhlService`: owns the live client plus
-    the app-timezone ``today`` that drives game-day caching. ESPN's
-    scoreboard day is Eastern, which matches the default app timezone
-    (America/Toronto), so ``today`` and the feed's ``dates`` window
+    the default timezone (America/New_York) ``today`` that drives game-day caching. ESPN's
+    scoreboard day is Eastern, which matches the default timezone
+    (America/New_York), so ``today`` and the feed's ``dates`` window
     always describe the same set of games.
 
     Also owns :class:`NbaContentClient` (the team-site video feed), which
