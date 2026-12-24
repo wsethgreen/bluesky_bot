@@ -12,7 +12,7 @@ from fastapi.responses import RedirectResponse
 
 from config.settings import get_settings
 from db.engine import engine
-from db.session import AsyncSessionLocal
+from db.session import AsyncDBSession
 from jobs.registry import staleness_thresholds
 from repos.job_runs_repo import JobRunsRepo
 from routes.nba.videos import router as nba_videos_router
@@ -79,7 +79,7 @@ async def health(request: Request) -> dict[str, object]:
     """
     body: dict[str, object] = {"status": "ok"}
     try:
-        async with AsyncSessionLocal() as session:
+        async with AsyncDBSession() as session:
             repo = JobRunsRepo(session)
             latest = await repo.latest_per_job()
     except Exception:

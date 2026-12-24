@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from broker.broker import broker
 from broker.scheduler import redis_schedule_source
 from config.settings import get_settings
-from db.session import AsyncSessionLocal
+from db.session import AsyncDBSession
 from jobs.base import WorkerContext
 from jobs.poll_nhl_live import poll_nhl_live as poll_nhl_live_job
 from log.logger import get_logger
@@ -20,11 +20,11 @@ async def poll_nhl_live(game_id: int) -> None:
     nhl = NhlService()
     nba = NbaService()
     context = WorkerContext(
-        settings=settings, nhl=nhl, nba=nba, sessions=AsyncSessionLocal
+        settings=settings, nhl=nhl, nba=nba, sessions=AsyncDBSession
     )
 
     try:
-        async with AsyncSessionLocal() as session:
+        async with AsyncDBSession() as session:
             games_repo = GamesRepo(session)
             game = await games_repo.get_game(game_id)
             if game is None or not game.poll_schedule_id:

@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from broker.broker import broker
 from broker.scheduler import schedule_task_by_interval
-from db.session import AsyncSessionLocal
+from db.session import AsyncDBSession
 from log.logger import get_logger
 from repos.games_repo import GamesRepo
 from tasks.poll_nba_live import poll_nba_live
@@ -12,7 +12,7 @@ logger = get_logger(__name__)
 
 
 async def _start_tracking(game_id: int, poll_task) -> None:
-    async with AsyncSessionLocal() as session:
+    async with AsyncDBSession() as session:
         repo = GamesRepo(session)
         game = await repo.get_game_for_update(
             game_id

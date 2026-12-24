@@ -8,20 +8,19 @@ DB, so nothing here pauses or resumes jobs.
 from __future__ import annotations
 
 import logging
-from zoneinfo import ZoneInfo
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 from jobs.base import WorkerContext, run_job
 from jobs.registry import build_job_specs
+from utils.date import APP_TIMEZONE
 
 logger = logging.getLogger(__name__)
 
 
 def build_scheduler(ctx: WorkerContext) -> AsyncIOScheduler:
     """Create the singleton scheduler with all jobs registered (not yet started)."""
-    tz = ZoneInfo(ctx.settings.app_timezone)
-    scheduler = AsyncIOScheduler(timezone=tz)
+    scheduler = AsyncIOScheduler(timezone=APP_TIMEZONE)
 
     for spec in build_job_specs(ctx.settings):
         scheduler.add_job(

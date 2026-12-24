@@ -207,10 +207,6 @@ class Settings(BaseSettings):
     run_workers: bool = Field(
         default=True, description="Set false to run the API without background jobs"
     )
-    app_timezone: str = Field(
-        default="America/Toronto",
-        description="IANA timezone used when 'today' needs a date, e.g. /matches/today",
-    )
 
     # Scheduler (Compose+APScheduler singleton). Jobs self-gate on the DB.
     final_grace_minutes: int = Field(

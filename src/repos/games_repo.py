@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from db.models.game import Game
 from db.models.team import Team
-from utils.date import normalize_date
+from utils.date import APP_TIMEZONE, normalize_date
 
 
 class GamesRepo:
@@ -47,7 +47,7 @@ class GamesRepo:
         team_abbrev: str,
         *,
         league: str,
-        tz: str = "America/Toronto",
+        tz: str = APP_TIMEZONE.key,
     ) -> Game | None:
         """The team's game on a calendar day in ``tz`` (defaults to app tz).
 

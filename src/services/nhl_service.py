@@ -4,13 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import datetime
-from zoneinfo import ZoneInfo
 
 from clients.brightcove_client import BrightcoveClient
 from clients.nhl_client import NhlClient
 from clients.nhl_stats_client import NhlStatsClient
 from config.settings import get_settings
-from db.models import Game
 from models.brightcove import BrightcoveVideo
 from models.nhl import (
     NhlLiveSnapshot,
@@ -24,7 +22,7 @@ from models.nhl import (
 )
 from models.nhl_stats import NhlStatsTeam
 from services.nhl_game_translator import NhlGameTranslator
-from utils.date import normalize_date
+from utils.date import normalize_date, today_date
 
 
 class NhlService:
@@ -56,12 +54,9 @@ class NhlService:
     def today(self):
         return self._today()
 
-    def _today(self) -> str:
-        return (
-            datetime.datetime.now(ZoneInfo(self.settings.app_timezone))
-            .date()
-            .isoformat()
-        )
+    @staticmethod
+    def _today() -> str:
+        return today_date().isoformat()
 
     async def close(self) -> None:
         await self.client.close()
@@ -326,32 +321,3 @@ class NhlService:
             return []
         goals = await self.get_goals_for_game(game.id)
         return await self.get_goal_videos_for_goals(goals)
-
-    @staticmethod
-    def build_game(game: NhlScheduleGame) -> Game:
-        if not game.id:
-            raise ValueError("Game ID cannot be None")
-        if not game.away_team or not game.away_team.id:
-            raise ValueError("Away Team ID cannot be None")
-        if not game.home_team or not game.home_team.id:
-            raise ValueError("Home Team ID cannot be None")
-
-        if game.start_time_utc:
-            start = datetime.datetime.fromisoformat(game.start_time_utc)
-            if start.tzinfo is None:
-                start = start.replace(tzinfo=datetime.UTC)
-        else:
-            start = datetime.datetime.now(datetime.UTC)
-        return Game(
-            game_id=game.id,
-            league="nhl",
-            season=game.season or 0,
-            game_type=game.game_type or 0,
-            start_time=start,
-            game_state=game.game_state,
-            game_schedule_state=game.game_schedule_state,
-            away_team_id=game.away_team.id,
-            away_team_score=game.away_team.score or 0,
-            home_team_id=game.home_team.id,
-            home_team_score=game.home_team.score or 0,
-        )

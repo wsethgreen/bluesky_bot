@@ -1,7 +1,9 @@
 import datetime
 import re
+from zoneinfo import ZoneInfo
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+APP_TIMEZONE = ZoneInfo("America/New_York")
 
 
 def normalize_date(value: str | datetime.date) -> str:
@@ -21,3 +23,7 @@ def normalize_date(value: str | datetime.date) -> str:
 
 def now() -> str:
     return datetime.datetime.now(datetime.UTC).isoformat()
+
+
+def today_date() -> datetime.date:
+    return datetime.datetime.now(APP_TIMEZONE).date()

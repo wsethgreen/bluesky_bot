@@ -44,7 +44,7 @@ from typing import TYPE_CHECKING
 
 from config.settings import get_settings
 from db.engine import engine
-from db.session import AsyncSessionLocal
+from db.session import AsyncDBSession
 from jobs.base import WorkerContext
 from jobs.poll_nba_live import NbaPollWorker
 from jobs.poll_nhl_live import PollWorker
@@ -66,7 +66,7 @@ async def _poll(force: bool, day: str | None) -> None:
     nhl = NhlService()
     worker = PollWorker(
         nhl=nhl,
-        sessions=AsyncSessionLocal,
+        sessions=AsyncDBSession,
         team_abbreviation=settings.nhl.team_abbreviation,
         final_grace=timedelta(minutes=settings.final_grace_minutes),
     )
@@ -86,7 +86,7 @@ async def _poll_nba(force: bool, day: str | None) -> None:
     nba = NbaService()
     worker = NbaPollWorker(
         nba=nba,
-        sessions=AsyncSessionLocal,
+        sessions=AsyncDBSession,
         team_abbreviation=settings.nba.team_abbreviation,
         video_grace=timedelta(minutes=settings.nba.video_grace_minutes),
         video_max_duration_seconds=settings.nba.video_max_duration_seconds,
@@ -104,10 +104,10 @@ async def _post(force: bool, dry_run: bool) -> None:
     settings = get_settings()
     nhl = NhlService()
     nba = NbaService()
-    ctx = WorkerContext(settings=settings, nhl=nhl, nba=nba, sessions=AsyncSessionLocal)
+    ctx = WorkerContext(settings=settings, nhl=nhl, nba=nba, sessions=AsyncDBSession)
     try:
         if dry_run:
-            async with AsyncSessionLocal() as session:
+            async with AsyncDBSession() as session:
                 posts = PostsRepo(session)
                 pending = await posts.list_pending(limit=5)
                 if not pending:
@@ -143,7 +143,7 @@ def _post_line(prefix: str, post: Post) -> str:
 
 
 async def _status() -> None:
-    async with AsyncSessionLocal() as session:
+    async with AsyncDBSession() as session:
         runs = JobRunsRepo(session)
         latest = await runs.latest_per_job()
         if not latest:
