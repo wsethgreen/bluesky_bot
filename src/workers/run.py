@@ -15,7 +15,7 @@ import signal
 
 from config.settings import get_settings
 from db.engine import engine
-from db.session import AsyncSessionLocal
+from db.session import AsyncDBSession
 from jobs.base import WorkerContext
 from services.nba_service import NbaService
 from services.nhl_service import NhlService
@@ -28,7 +28,7 @@ async def _run_scheduler() -> None:
     settings = get_settings()
     nhl = NhlService()
     nba = NbaService()
-    ctx = WorkerContext(settings=settings, nhl=nhl, nba=nba, sessions=AsyncSessionLocal)
+    ctx = WorkerContext(settings=settings, nhl=nhl, nba=nba, sessions=AsyncDBSession)
     scheduler = build_scheduler(ctx)
     scheduler.start()
     logger.info(

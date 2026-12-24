@@ -4,15 +4,15 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from db.engine import engine
 
-AsyncSessionLocal = async_sessionmaker(
+AsyncDBSession = async_sessionmaker(
     bind=engine,
     class_=AsyncSession,
     expire_on_commit=False,
 )
 
 
-async def get_async_session() -> AsyncGenerator[AsyncSession]:
-    async with AsyncSessionLocal() as session:
+async def get_async_db_session() -> AsyncGenerator[AsyncSession]:
+    async with AsyncDBSession() as session:
         try:
             yield session
         except Exception:

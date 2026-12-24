@@ -1,6 +1,6 @@
 from broker.broker import broker
 from config.settings import get_settings
-from db.session import AsyncSessionLocal
+from db.session import AsyncDBSession
 from jobs.base import WorkerContext, run_job
 from jobs.post_pending import post_pending
 from services.nba_service import NbaService
@@ -16,7 +16,7 @@ async def publish_pending():
     nhl = NhlService()
     nba = NbaService()
     context = WorkerContext(
-        settings=settings, nhl=nhl, nba=nba, sessions=AsyncSessionLocal
+        settings=settings, nhl=nhl, nba=nba, sessions=AsyncDBSession
     )
     try:
         await run_job("poster", post_pending, context)

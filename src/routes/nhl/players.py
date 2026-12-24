@@ -6,7 +6,7 @@ import httpx2
 from fastapi import APIRouter, Depends, HTTPException, Path
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from db.session import get_async_session
+from db.session import get_async_db_session
 from models.player import NhlPlayer
 from repos.players_repo import PlayersRepo
 from routes.dependencies import get_nhl_service
@@ -67,7 +67,7 @@ async def refresh_player(
         gt=0,
     ),
     service: NhlService = Depends(get_nhl_service),  # noqa: B008
-    session: AsyncSession = Depends(get_async_session),  # noqa: B008
+    session: AsyncSession = Depends(get_async_db_session),  # noqa: B008
 ) -> NhlPlayer:
     """Fetch a player's landing payload and upsert the players snapshot.
 
